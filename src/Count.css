@@ -1,0 +1,76 @@
+:root {
+  --primary-color: #293c57;
+  --secondary-color: #c8e4fa;
+  --tertiary-color: #edeff1;
+  --disabled-color: #6c757d;
+}
+
+.container,
+.container-content,
+.container-buttons,
+.container-buttons-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  min-height: 100vh;
+}
+
+.container-content {
+  justify-content: flex-start;
+  flex-direction: column;
+  height: 17rem;
+  padding: 1.25rem;
+  border: 0.25rem solid var(--primary-color);
+  border-radius: 0.625rem;
+  background-color: var(--secondary-color);
+  gap: 2.5rem;
+  box-shadow: 6px 6px 10px 0 rgba(0, 0, 0, 0.2);
+}
+
+.count-display {
+  width: 100%;
+  text-align: center;
+  background-color: #fff;
+  border: 0.25rem solid var(--primary-color);
+  padding: 0.625rem;
+}
+
+.button-primary {
+  background-color: #fff;
+  color: var(--primary-color);
+  border: none;
+  padding: 0.625rem 1.25rem;
+
+  border: 0.25rem solid var(--primary-color);
+  border-radius: 0.3125rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.button-primary:hover {
+  background-color: var(--tertiary-color);
+  color: var(--primary-color);
+}
+.button-primary:focus {
+  outline: none;
+}
+.button-primary:disabled {
+  background-color: var(--disabled-color);
+  color: var(--tertiary-color);
+  cursor: not-allowed;
+}
+
+.reset-button {
+  width: 100%;
+}
+
+.container-buttons {
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.container-buttons-group {
+  gap: 0.625rem;
+}
