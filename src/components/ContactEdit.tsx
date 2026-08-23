@@ -1,77 +1,74 @@
-import { Button, TextField } from "@mui/material";
-import type { Contact } from "../stores/usePhoneBook";
+import {
+  Avatar,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from "@mui/material";
 import { useState } from "react";
-import { usePhoneBookStore } from "../stores/usePhoneBook";
+import { usePhoneBookStore, type Contact } from "../stores/usePhoneBook";
+
+const fields = [
+  { id: "name", label: "이름" },
+  { id: "subName", label: "별명" },
+  { id: "phoneNumber", label: "전화번호" },
+  { id: "email", label: "이메일" },
+  { id: "address", label: "주소" },
+  { id: "note", label: "메모" },
+] as const;
 
 export default function ContactEdit({
   contact,
-  setEditOpen,
+  open,
+  onClose,
 }: {
   contact: Contact;
-  setEditOpen: (open: boolean) => void;
+  open: boolean;
+  onClose: () => void;
 }) {
-  const [editContact, setEditContact] = useState<Contact>(contact);
-
-  const { updatePhoneBook } = usePhoneBookStore();
+  const [draft, setDraft] = useState<Contact>(contact);
+  const updatePhoneBook = usePhoneBookStore((s) => s.updatePhoneBook);
 
   const handleUpdate = () => {
-    updatePhoneBook(editContact, contact.id);
-    setEditOpen(false);
+    updatePhoneBook(draft, contact.id);
+    onClose();
   };
 
   return (
-    <>
-      <div>
-        <h2>연락처 수정</h2>
-        <form>
-          <TextField
-            label="이름"
-            value={editContact.name}
-            onChange={(e) =>
-              setEditContact({ ...contact, name: e.target.value })
-            }
-          />
-          <TextField
-            label="별명"
-            value={editContact.subName}
-            onChange={(e) =>
-              setEditContact({ ...contact, subName: e.target.value })
-            }
-          />
-          <TextField
-            label="전화번호"
-            value={editContact.phoneNumber}
-            onChange={(e) =>
-              setEditContact({ ...contact, phoneNumber: e.target.value })
-            }
-          />
-          <TextField
-            label="이메일"
-            value={editContact.email}
-            onChange={(e) =>
-              setEditContact({ ...contact, email: e.target.value })
-            }
-          />
-          <TextField
-            label="주소"
-            value={editContact.address}
-            onChange={(e) =>
-              setEditContact({ ...contact, address: e.target.value })
-            }
-          />
-          <TextField
-            label="메모"
-            value={editContact.note}
-            onChange={(e) =>
-              setEditContact({ ...contact, note: e.target.value })
-            }
-          />
-          <Button onClick={() => setEditOpen(false)}>취소</Button>
-          <Button variant="contained" onClick={handleUpdate}>
-            수정
-          </Button>
-        </form>
-      </div>
-    </>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle>
+        <div className="contact-edit-header">
+          <Avatar sx={{ bgcolor: "#293c57", width: 48, height: 48 }}>
+            {draft.name.charAt(0) || "?"}
+          </Avatar>
+          <div>
+            <h2>연락처 수정</h2>
+          </div>
+        </div>
+      </DialogTitle>
+      <DialogContent>
+        <div className="contact-edit-form">
+          {fields.map((field) => (
+            <TextField
+              key={field.id}
+              label={field.label}
+              size="small"
+              value={draft[field.id] ?? ""}
+              onChange={(e) =>
+                setDraft({ ...draft, [field.id]: e.target.value })
+              }
+            />
+          ))}
+        </div>
+      </DialogContent>
+      <DialogActions className="contact-edit-actions">
+        <Button onClick={onClose}>취소</Button>
+        <Button variant="contained" onClick={handleUpdate}>
+          저장
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

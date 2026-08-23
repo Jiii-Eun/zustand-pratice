@@ -26,7 +26,28 @@ export const usePhoneBookStore = create<{
   updatePhoneBook: (contact: Contact, id: string) => void;
   deletePhoneBook: (id: string) => void;
 }>((set) => ({
-  phoneBook: [],
+  phoneBook: [
+    {
+      id: "demo-1",
+      name: "김지은",
+      subName: "지은",
+      phoneNumber: "010-1234-5678",
+      email: "jieun@example.com",
+      address: "서울시 강남구",
+      note: "주말에만 연락",
+      isFavorite: true,
+    },
+    {
+      id: "demo-2",
+      name: "박민수",
+      subName: "",
+      phoneNumber: "010-5555-1212",
+      email: "minsu@example.com",
+      address: "부산시 해운대구",
+      note: "",
+      isFavorite: false,
+    },
+  ],
   addPhoneBook: (contact: Contact, id: string) => {
     const trimmed = trimStrings({ ...contact, id });
     if (!trimmed.name.trim() || !trimmed.phoneNumber.trim()) return;

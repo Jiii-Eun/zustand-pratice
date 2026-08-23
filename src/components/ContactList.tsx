@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { usePhoneBookStore } from "../stores/usePhoneBook";
+import { usePhoneBookStore, type Contact } from "../stores/usePhoneBook";
 import Avatar from "@mui/material/Avatar";
-import { TextField, Button, Modal } from "@mui/material";
+import { TextField, Button, IconButton, Tooltip } from "@mui/material";
 import PhoneAndroidIcon from "@mui/icons-material/PhoneAndroid";
 import SearchIcon from "@mui/icons-material/Search";
 import EmailIcon from "@mui/icons-material/Email";
@@ -14,43 +13,55 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import PersonRemoveIcon from "@mui/icons-material/PersonRemove";
 import EditIcon from "@mui/icons-material/Edit";
 import ContactEdit from "./ContactEdit";
+import { Link } from "react-router-dom";
 
 export default function ContactList() {
-  const { phoneBook, updatePhoneBook, deletePhoneBook } = usePhoneBookStore();
+  const phoneBook = usePhoneBookStore((s) => s.phoneBook);
+  const updatePhoneBook = usePhoneBookStore((s) => s.updatePhoneBook);
+  const deletePhoneBook = usePhoneBookStore((s) => s.deletePhoneBook);
 
-  console.log(phoneBook);
   const [search, setSearch] = useState("");
-  const [editOpen, setEditOpen] = useState(false);
+  const [editContact, setEditContact] = useState<Contact | null>(null);
 
-  const onSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(event.target.value);
-
-    console.log(search);
-  };
+  const keyword = search.trim().toLowerCase();
+  const filtered = phoneBook.filter((contact) => {
+    if (!keyword) return true;
+    return [
+      contact.name,
+      contact.subName,
+      contact.phoneNumber,
+      contact.email,
+      contact.address,
+      contact.note,
+    ].some((value) => value?.toLowerCase().includes(keyword));
+  });
 
   return (
-    <>
-      <div className="contact-list">
-        <h2 className="contact-list-title">연락처 목록</h2>
-        <div className="contact-list-search">
-          <TextField
-            id="search"
-            label="검색"
-            variant="outlined"
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: "#E0E3E7" },
-                "&:hover fieldset": { borderColor: "#B2BAC2" },
-                "&.Mui-focused fieldset": { borderColor: "#6F7E8C" },
-              },
-            }}
-          />
-          <Button variant="contained" onClick={() => onSearch}>
-            <SearchIcon />
-          </Button>
-        </div>
+    <section className="phone-card contact-list">
+      <h2 className="phone-card-title">연락처 목록</h2>
+      <div className="contact-list-search">
+        <TextField
+          id="search"
+          label="이름, 전화, 이메일 검색"
+          variant="outlined"
+          size="small"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Button variant="contained" aria-label="검색">
+          <SearchIcon />
+        </Button>
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="contact-list-empty">
+          {phoneBook.length === 0
+            ? "아직 연락처가 없습니다."
+            : "검색 결과가 없습니다."}
+        </p>
+      ) : (
         <ul className="contact-list-items">
-          {phoneBook.map((contact) => {
+          {filtered.map((contact) => {
             const {
               id,
               name,
@@ -63,38 +74,52 @@ export default function ContactList() {
             } = contact;
             return (
               <li key={id} className="contact-list-item">
-                <div className="contact-list-item-name">
-                  <div>
-                    <Avatar>{name.charAt(0)}</Avatar>
-                    <h3>{name}</h3>
+                <div className="contact-list-item-top">
+                  <div className="contact-list-item-name">
+                    <Avatar
+                      sx={{ bgcolor: isFavorite ? "#e6b800" : "#293c57" }}
+                    >
+                      {name.charAt(0)}
+                    </Avatar>
+                    <div>
+                      <h3>{name}</h3>
+                      {subName && <span>{subName}</span>}
+                    </div>
                   </div>
-                  <Button
-                    onClick={() =>
-                      updatePhoneBook(
-                        { ...contact, isFavorite: !isFavorite },
-                        id,
-                      )
-                    }
-                  >
-                    {isFavorite ? <StarIcon /> : <StarBorderIcon />}
-                  </Button>
-                </div>
-                <div>
-                  <Button variant="contained" onClick={() => setEditOpen(true)}>
-                    <EditIcon />
-                  </Button>
-                  <Modal
-                    open={editOpen}
-                    onClose={() => setEditOpen(false)}
-                    aria-labelledby="modal-modal-title"
-                    aria-describedby="modal-modal-description"
-                  >
-                    <ContactEdit contact={contact} setEditOpen={setEditOpen} />
-                  </Modal>
-
-                  <Button onClick={() => deletePhoneBook(id)}>
-                    <PersonRemoveIcon />
-                  </Button>
+                  <div className="contact-list-item-actions">
+                    <Tooltip title={isFavorite ? "즐겨찾기 해제" : "즐겨찾기"}>
+                      <IconButton
+                        onClick={() =>
+                          updatePhoneBook(
+                            { ...contact, isFavorite: !isFavorite },
+                            id,
+                          )
+                        }
+                      >
+                        {isFavorite ? (
+                          <StarIcon sx={{ color: "#e6b800" }} />
+                        ) : (
+                          <StarBorderIcon />
+                        )}
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="수정">
+                      <IconButton
+                        color="primary"
+                        onClick={() => setEditContact({ ...contact })}
+                      >
+                        <EditIcon />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="삭제">
+                      <IconButton
+                        color="error"
+                        onClick={() => deletePhoneBook(id)}
+                      >
+                        <PersonRemoveIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </div>
                 </div>
 
                 <ol className="contact-list-item-details">
@@ -107,9 +132,7 @@ export default function ContactList() {
                   {phoneNumber && (
                     <li className="contact-list-item-detail">
                       <PhoneAndroidIcon />
-                      <Link to={`tel:${phoneNumber}`} target="_blank">
-                        {phoneNumber}
-                      </Link>
+                      <Link to={`tel:${phoneNumber}`}>{phoneNumber}</Link>
                     </li>
                   )}
                   {email && (
@@ -130,6 +153,7 @@ export default function ContactList() {
                       <Link
                         to={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
                         target="_blank"
+                        rel="noopener noreferrer"
                       >
                         {address}
                       </Link>
@@ -146,7 +170,16 @@ export default function ContactList() {
             );
           })}
         </ul>
-      </div>
-    </>
+      )}
+
+      {editContact && (
+        <ContactEdit
+          key={editContact.id}
+          contact={editContact}
+          open
+          onClose={() => setEditContact(null)}
+        />
+      )}
+    </section>
   );
 }

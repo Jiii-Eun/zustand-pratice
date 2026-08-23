@@ -4,20 +4,19 @@ import Grid from "@mui/material/Grid";
 
 export default function PhoneBook() {
   return (
-    <>
-      <div>
+    <div className="phone-book">
+      <header className="phone-book-header">
         <h1>연락처</h1>
-        <div>
-          <Grid container spacing={2}>
-            <Grid size={6}>
-              <ContactForm />
-            </Grid>
-            <Grid size={6}>
-              <ContactList />
-            </Grid>
-          </Grid>
-        </div>
-      </div>
-    </>
+        <p>추가하고, 검색하고, 별을 눌러 즐겨찾기를 표시하세요.</p>
+      </header>
+      <Grid className="phone-book-grid" container spacing={2.5}>
+        <Grid size={{ xs: 12, md: 5 }}>
+          <ContactForm />
+        </Grid>
+        <Grid size={{ xs: 12, md: 7 }}>
+          <ContactList />
+        </Grid>
+      </Grid>
+    </div>
   );
 }
