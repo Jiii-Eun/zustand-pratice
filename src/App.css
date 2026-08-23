@@ -1,0 +1,17 @@
+.main-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 4rem;
+  background-color: var(--primary-color);
+  gap: 0.8rem;
+}
+.main-nav a {
+  color: var(--tertiary-color);
+  text-decoration: none;
+  padding: 0 10px;
+}
+
+.separator {
+  color: var(--tertiary-color);
+}
